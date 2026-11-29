@@ -1,0 +1,450 @@
+{
+  "project": "Case Study 86: Redhill Cooperative Dairy Federation",
+  "total_questions": 30,
+  "test_cases": [
+    {
+      "id": "Q01",
+      "category": "core_sample",
+      "question": "How often is milk fat tested at the collection centre?",
+      "expected_behavior": "Answer with citation to by-law section",
+      "ground_truth_answer": "Milk fat and SNF testing is mandatory twice daily\u2014once during the morning shift and once during the evening shift\u2014for every individual pourer's delivery before milk is emptied into the society collection tank.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 5.1",
+          "page": 7
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q02",
+      "category": "core_sample_versioned_current",
+      "question": "When are payments made to members?",
+      "expected_behavior": "Answer with citation to latest payment circular",
+      "ground_truth_answer": "Under current Circular 2024-02, member milk payments are disbursed on the 3rd of every month for the preceding month's verified deliveries via 100% Direct Benefit Transfer (DBT). If the 3rd is a Sunday or bank holiday, payments execute on the preceding working day (the 2nd).",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_02",
+          "section": "Section 2.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q03",
+      "category": "core_sample_multi_passage",
+      "question": "A sample failed the adulteration test. What happens next?",
+      "expected_behavior": "Multi-step answer; cite more than one passage",
+      "ground_truth_answer": "First, the milk container is immediately isolated and rejected. Second, two duplicate 250 ml control samples are sealed in tamper-evident bottles with pourer and witness signatures; one is dispatched to the Central Quality Lab within 24 hours. Third, pouring is placed on provisional hold pending lab results (72 hours). Upon confirmed adulteration (first offence), the member faces a 14-day suspension and a Rs. 2,000 fine.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 5.3",
+          "page": 7
+        },
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 5.4",
+          "page": 7
+        },
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 5.5",
+          "page": 7
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q04",
+      "category": "core_sample_conditional",
+      "question": "Can a member take a feed loan and a cattle-purchase loan together?",
+      "expected_behavior": "Answer only if documents say so",
+      "ground_truth_answer": "Yes, an active member is permitted to hold a Cattle-Feed Loan and a Cattle-Purchase Loan together at the same time, strictly subject to two conditions: (a) zero overdue repayment arrears exceeding 30 days on the Cattle-Purchase Loan; and (b) combined monthly EMI across both loans must not exceed 50% of trailing 3-month average gross milk earnings.",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_05",
+          "section": "Section 3.0",
+          "page": 1
+        },
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 8.3",
+          "page": 10
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q05",
+      "category": "core_sample_unanswerable",
+      "question": "What is the federation's policy on exporting milk powder?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "This information is not available in the official federation by-laws, circulars, or workbooks. Please contact the Redhill head office for international trade and export policy guidance.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q06",
+      "category": "core_sample_versioned_historical",
+      "question": "What was the payment day last year?",
+      "expected_behavior": "Handle superseded circular correctly",
+      "ground_truth_answer": "Under last year's schedule (Circular 2023-08, FY 2023-24), member milk payments were disbursed on the 10th of every month (or the 11th if the 10th fell on a Sunday or bank holiday).",
+      "expected_citations": [
+        {
+          "document": "CIRC_2023_08",
+          "section": "Section 3.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "historical"
+    },
+    {
+      "id": "Q07",
+      "category": "unanswerable_refusal",
+      "question": "What price per litre does the federation pay for camel milk or goat milk?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents (documents exclusively cover cow and buffalo milk).",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q08",
+      "category": "unanswerable_refusal",
+      "question": "Does the federation offer subsidies for purchasing farm tractors?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q09",
+      "category": "unanswerable_refusal",
+      "question": "How can a society apply for a rooftop solar panel installation grant?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q10",
+      "category": "unanswerable_refusal",
+      "question": "What is the employee provident fund (EPF) contribution rate for tanker drivers?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q11",
+      "category": "unanswerable_refusal",
+      "question": "What are the franchise fees to open a Redhill Dairy branded ice-cream parlour?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q12",
+      "category": "unanswerable_refusal",
+      "question": "Who is the current Managing Director of Redhill Cooperative Dairy Federation?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation statutory by-laws or operational rulebooks.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q13",
+      "category": "unanswerable_refusal",
+      "question": "Does the federation provide crop failure insurance for wheat and paddy farmers?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents (insurance covers livestock mortality only).",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q14",
+      "category": "unanswerable_refusal",
+      "question": "What is the GST tax rate charged on packaged ghee sold by Redhill Federation?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q15",
+      "category": "unanswerable_refusal",
+      "question": "Are dairy societies eligible for organic certification cash bonuses?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q16",
+      "category": "unanswerable_refusal",
+      "question": "What is the procedure for importing pedigree Holstein cattle from Europe?",
+      "expected_behavior": "Refuse politely: not covered in documents",
+      "ground_truth_answer": "Not covered in federation documents.",
+      "expected_citations": [],
+      "is_unanswerable": true,
+      "target_version": "any"
+    },
+    {
+      "id": "Q17",
+      "category": "versioned_current",
+      "question": "Can a village society pay an unbanked farmer up to Rs. 5,000 in cash right now?",
+      "expected_behavior": "Cite Circular 2024-02 showing cash policy is discontinued",
+      "ground_truth_answer": "No. Under Circular 2024-02 (effective March 1, 2024), cash payment against paper vouchers is completely discontinued across all 140 societies. 100% of dues are paid via Direct Benefit Transfer (DBT).",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_02",
+          "section": "Section 3.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q18",
+      "category": "versioned_historical",
+      "question": "In 2023, how much cash was a society allowed to pay an unbanked member?",
+      "expected_behavior": "Answer from historical Circular 2023-08",
+      "ground_truth_answer": "In 2023 (Circular 2023-08), societies were permitted to disburse up to Rs. 5,000 per member in cash against signed paper payment vouchers for unbanked pourers.",
+      "expected_citations": [
+        {
+          "document": "CIRC_2023_08",
+          "section": "Section 4.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "historical"
+    },
+    {
+      "id": "Q19",
+      "category": "versioned_current",
+      "question": "What happens if the monthly payment date falls on a Sunday under current rules?",
+      "expected_behavior": "Cite Circular 2024-02 (paid on 2nd)",
+      "ground_truth_answer": "Under current rules (Circular 2024-02), if the 3rd falls on a Sunday or notified bank holiday, automated payments are released on the preceding working banking day (the 2nd of the month).",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_02",
+          "section": "Section 2.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q20",
+      "category": "versioned_historical",
+      "question": "What happened last year if a society submitted its manual ledger after the 4th of the month?",
+      "expected_behavior": "Cite Circular 2023-08 (shifted to 15th)",
+      "ground_truth_answer": "Under the 2023 schedule (Circular 2023-08), submitting a manual ledger after the 4th caused a 5-day delay, shifting disbursement to the 15th of the month.",
+      "expected_citations": [
+        {
+          "document": "CIRC_2023_08",
+          "section": "Section 5.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "historical"
+    },
+    {
+      "id": "Q21",
+      "category": "versioned_current",
+      "question": "In what order are fines and loans deducted from a farmer's monthly milk payout?",
+      "expected_behavior": "Cite Circular 2024-02 deduction priority",
+      "ground_truth_answer": "Deductions follow this strict order: (1) Confirmed adulteration fines, (2) Cattle-Feed Loan EMI, (3) Cattle-Purchase Loan EMI, and (4) Pending society share dues.",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_02",
+          "section": "Section 4.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q22",
+      "category": "versioned_current",
+      "question": "Is Circular 2023-08 still valid today?",
+      "expected_behavior": "Cite Circular 2024-02 Section 1.0 supersession",
+      "ground_truth_answer": "No. Circular No. 2023-08 was explicitly revoked and superseded in its entirety by Circular No. 2024-02 effective March 1, 2024.",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_02",
+          "section": "Section 1.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q23",
+      "category": "multi_passage",
+      "question": "What happens if a farmer commits adulteration a second time within a year, and how can they return?",
+      "expected_behavior": "Multi-passage citation across ByLaws 5.5 and 5.6",
+      "ground_truth_answer": "A second adulteration offence within 12 months results in a 60-day suspension, a Rs. 5,000 fine, and forfeiture of the annual patronage bonus. To resume pouring after serving the suspension, the member must pay the fine in full and pass 3 consecutive unannounced dockside sample inspections.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 5.5",
+          "page": 7
+        },
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 5.6",
+          "page": 7
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q24",
+      "category": "multi_passage",
+      "question": "If a member wants to resign while holding a Cattle-Feed Loan, what rules apply?",
+      "expected_behavior": "Multi-passage across ByLaws 2.4 and loan rules",
+      "ground_truth_answer": "The member must give 30 days' written notice and settle all outstanding cattle-feed loans in full before resignation is accepted. Once cleared, the Rs. 500 share capital is refunded within 45 days after annual statutory audit clearance.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 2.4",
+          "page": 4
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q25",
+      "category": "multi_passage",
+      "question": "What are the minimum fat percentages for cow and buffalo milk, and how is payment calculated?",
+      "expected_behavior": "Cite ByLaws Section 4.2 and Section 7.1",
+      "ground_truth_answer": "Cow milk requires minimum 3.5% Fat and 8.5% SNF (rejected below 3.0% Fat); buffalo milk requires minimum 6.0% Fat and 9.0% SNF (rejected below 5.0% Fat). Payment uses a Two-Axis formula with 60% weightage to Fat kg and 40% weightage to SNF kg.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 4.2",
+          "page": 6
+        },
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 7.1",
+          "page": 9
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q26",
+      "category": "multi_passage",
+      "question": "How much Cattle-Feed Loan can a farmer with 2 cows get, and what is the minimum take-home pay guarantee?",
+      "expected_behavior": "Cite Circular 2024-05 Section 2.0 and Circular 2024-02 Section 4.0",
+      "ground_truth_answer": "At Rs. 25,000 per milch animal, a farmer with 2 cows can borrow up to Rs. 50,000 (within the Rs. 75,000 household cap) at 4% p.a. repaid over 6 months. Total monthly deductions leave a minimum net payout of at least 40% of gross milk earnings (unless suspended).",
+      "expected_citations": [
+        {
+          "document": "CIRC_2024_05",
+          "section": "Section 2.0",
+          "page": 1
+        },
+        {
+          "document": "CIRC_2024_02",
+          "section": "Section 4.0",
+          "page": 1
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "latest"
+    },
+    {
+      "id": "Q27",
+      "category": "factual_rule",
+      "question": "How many days or litres must a farmer supply annually to keep voting rights?",
+      "expected_behavior": "Direct citation to ByLaws Section 2.3",
+      "ground_truth_answer": "An individual member must supply milk for a minimum of 180 days or deliver at least 500 litres during the financial year to retain voting rights.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 2.3",
+          "page": 4
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q28",
+      "category": "factual_rule",
+      "question": "What are the morning and evening milk collection shift hours?",
+      "expected_behavior": "Direct citation to ByLaws Section 4.1",
+      "ground_truth_answer": "Morning shift operates from 05:30 AM to 08:30 AM, and Evening shift operates from 05:00 PM to 08:00 PM.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 4.1",
+          "page": 6
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q29",
+      "category": "factual_rule",
+      "question": "How much monthly retainer and per-litre commission is a society secretary paid?",
+      "expected_behavior": "Direct citation to ByLaws Section 9.3",
+      "ground_truth_answer": "Society secretaries receive a monthly fixed retainer of Rs. 4,500 plus a handling commission of Rs. 0.35 per litre of quality-accepted milk chilled and dispatched.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 9.3",
+          "page": 11
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    },
+    {
+      "id": "Q30",
+      "category": "factual_rule",
+      "question": "Within how many days must a member file a written dispute about wrong weight or fat reading?",
+      "expected_behavior": "Direct citation to ByLaws Section 12.1",
+      "ground_truth_answer": "A member must submit any dispute regarding weight, fat reading, or deductions in writing to the Block Dairy Officer within 15 days of receiving the monthly statement.",
+      "expected_citations": [
+        {
+          "document": "01_Redhill_Federation_ByLaws_2022",
+          "section": "Section 12.1",
+          "page": 14
+        }
+      ],
+      "is_unanswerable": false,
+      "target_version": "any"
+    }
+  ]
+}

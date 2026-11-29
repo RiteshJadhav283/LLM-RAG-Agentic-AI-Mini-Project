@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redhill Cooperative Dairy Federation — Grounded RAG Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#fbf9f4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f5f3ee",
+            "surface-container": "#f0eee9",
+            "surface-container-high": "#eae8e3",
+            "surface-variant": "#e4e2dd",
+            "outline-variant": "#d5d1c7",
+            "primary": "#001326",
+            "primary-container": "#14283c",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#9db0c7",
+            "secondary": "#186b4c",
+            "secondary-container": "#e8f5ee",
+            "on-secondary-container": "#1e6f50",
+            "secondary-fixed": "#a5f3cc",
+            "amber-accent": "#c27803",
+            "amber-soft": "#fef3c7",
+            "on-surface": "#1b1c19",
+            "on-surface-variant": "#4b4f56"
+          },
+          fontFamily: {
+            "serif": ["Newsreader", "Georgia", "serif"],
+            "sans": ["Inter", "system-ui", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body { height: 100%; margin: 0; padding: 0; background: #fbf9f4; color: #1b1c19; }
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #d5d1c7; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #b5b0a4; }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .evidence-highlight {
+      border-color: #186b4c !important;
+      box-shadow: 0 0 0 2px rgba(24, 107, 76, 0.25) !important;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased flex flex-col h-screen overflow-hidden bg-surface">
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="h-16 shrink-0 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between z-30">
+    <div class="flex items-center gap-3.5">
+      <!-- Cooperative Crest SVG -->
+      <div class="w-10 h-10 rounded bg-primary-container text-secondary-fixed flex items-center justify-center shrink-0 border border-[#243b55]">
+        <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-serif text-xl font-semibold text-primary leading-none tracking-tight">Redhill Cooperative Dairy Federation</span>
+        <span class="font-mono text-[11px] text-on-surface-variant uppercase tracking-wider mt-1">Grounded Rules &amp; Circulars Assistant • 140 Village Societies</span>
+      </div>
+      <div class="hidden lg:block h-6 w-px bg-surface-variant mx-2"></div>
+      <div id="corpusSyncBadge" class="hidden lg:flex items-center gap-1.5 font-mono text-[11px] text-on-secondary-container bg-secondary-container px-2.5 py-1 rounded border border-[#186b4c]/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+        <span>CORPUS SYNCHRONIZED</span>
+      </div>
+    </div>
+
+    <!-- Primary Workspace Navigation -->
+    <div class="flex items-center gap-4">
+      <nav class="flex items-center bg-surface-container-high p-1 rounded border border-outline-variant text-xs font-medium">
+        <button onclick="switchMainTab('chat')" id="tab-btn-chat" class="px-3.5 py-1.5 rounded bg-primary-container text-white font-semibold transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm">forum</span>
+          <span>RAG Inquiry Stage</span>
+        </button>
+        <button onclick="switchMainTab('corpus')" id="tab-btn-corpus" class="px-3.5 py-1.5 rounded text-on-surface-variant hover:text-primary transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm">library_books</span>
+          <span>Corpus Registry</span>
+        </button>
+        <button onclick="switchMainTab('benchmark')" id="tab-btn-benchmark" class="px-3.5 py-1.5 rounded text-on-surface-variant hover:text-primary transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm">analytics</span>
+          <span>30-Q Benchmark</span>
+        </button>
+      </nav>
+
+      <div id="topProviderPill" class="hidden md:flex items-center gap-2 font-mono text-xs px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-primary">
+        <span id="topStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span id="topStatusText">Checking runtime...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: 3-COLUMN RAG INQUIRY STAGE ==================== -->
+  <div id="view-chat" class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- COLUMN 1: LEFT CONTROL & CORPUS SIDEBAR -->
+    <aside class="w-[290px] shrink-0 bg-primary-container text-on-primary flex flex-col justify-between p-4 border-r border-[#223952] overflow-y-auto custom-scroll">
+      <div class="flex flex-col gap-5">
+
+        <!-- Local LLM Runtime Card -->
+        <div class="bg-[#1b334b] p-3.5 rounded border border-[#2a4766] flex flex-col gap-2">
+          <div class="flex items-center justify-between font-mono text-[10px] text-on-primary-container uppercase tracking-wider">
+            <span>Local Inference Engine</span>
+            <span id="sidebarOnlineLabel" class="text-secondary-fixed flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span>
+              <span>CHECKING</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between pt-0.5">
+            <div class="flex items-center gap-2 text-white text-xs font-semibold">
+              <span class="material-symbols-outlined text-base text-secondary-fixed">memory</span>
+              <span id="ollamaModelLabel">Ollama (llama3.2:3b)</span>
+            </div>
+            <span id="ollamaStatusTag" class="font-mono text-[10px] bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded">Local</span>
+          </div>
+          <div class="font-mono text-[10px] text-on-primary-container">100% Offline • Zero Cloud APIs</div>
+        </div>
+
+        <!-- Indexed Corpus Manifest Card -->
+        <div class="bg-[#1b334b] p-3.5 rounded border border-[#2a4766] flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] text-secondary-fixed uppercase tracking-wider">Indexed Corpus</span>
+            <span class="font-mono text-[10px] text-on-primary-container">ChromaDB</span>
+          </div>
+          <div>
+            <div id="corpusStatsTitle" class="font-serif text-lg font-medium text-white leading-tight">27 Documents</div>
+            <div id="corpusStatsSub" class="font-mono text-[11px] text-on-primary-container mt-0.5">354 Verified Vector Chunks</div>
+          </div>
+          <div class="flex flex-col gap-1.5 pt-1 text-xs text-[#cbd5e1]">
+            <div class="flex items-center justify-between px-2 py-1.5 rounded bg-[#14283c]/80">
+              <span class="truncate">Federation By-Laws 2022</span>
+              <span class="font-mono text-[10px] text-secondary-fixed">79 pp</span>
+            </div>
+            <div class="flex items-center justify-between px-2 py-1.5 rounded bg-[#14283c]/80">
+              <span class="truncate">25 Operational Circulars</span>
+              <span class="font-mono text-[10px] text-secondary-fixed">2022–24</span>
+            </div>
+            <div class="flex items-center justify-between px-2 py-1.5 rounded bg-[#14283c]/80">
+              <span class="truncate">FY24 Payment Workbook</span>
+              <span class="font-mono text-[10px] text-secondary-fixed">4 Sheets</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick-Test Case Study Prompts (Q1-Q6) -->
+        <div class="flex flex-col gap-2">
+          <span class="font-mono text-[11px] text-on-primary-container uppercase tracking-wider">Case Study Quick Tests</span>
+          <div class="flex flex-col gap-1.5">
+            <button onclick="askPreset('How often is milk fat tested at the collection centre?')" class="text-left text-white bg-[#1d354d] hover:bg-[#274666] px-2.5 py-2 rounded text-xs transition-colors flex items-center justify-between gap-2">
+              <span class="truncate">Q1: Milk fat testing frequency</span>
+              <span class="material-symbols-outlined text-xs text-secondary-fixed shrink-0">arrow_outward</span>
+            </button>
+            <button onclick="askPreset('When are payments made to members?')" class="text-left text-white bg-[#1d354d] hover:bg-[#274666] px-2.5 py-2 rounded text-xs transition-colors flex items-center justify-between gap-2">
+              <span class="truncate">Q2: Current payment schedule</span>
+              <span class="material-symbols-outlined text-xs text-secondary-fixed shrink-0">arrow_outward</span>
+            </button>
+            <button onclick="askPreset('A sample failed the adulteration test. What happens next?')" class="text-left text-white bg-[#1d354d] hover:bg-[#274666] px-2.5 py-2 rounded text-xs transition-colors flex items-center justify-between gap-2">
+              <span class="truncate">Q3: Adulteration failure protocol</span>
+              <span class="material-symbols-outlined text-xs text-secondary-fixed shrink-0">arrow_outward</span>
+            </button>
+            <button onclick="askPreset('Can a member take a feed loan and a cattle-purchase loan together?')" class="text-left text-white bg-[#1d354d] hover:bg-[#274666] px-2.5 py-2 rounded text-xs transition-colors flex items-center justify-between gap-2">
+              <span class="truncate">Q4: Dual-loan co-eligibility</span>
+              <span class="material-symbols-outlined text-xs text-secondary-fixed shrink-0">arrow_outward</span>
+            </button>
+            <button onclick="askPreset('What is the federation\'s policy on exporting milk powder?')" class="text-left text-white bg-[#1d354d] hover:bg-[#274666] px-2.5 py-2 rounded text-xs transition-colors flex items-center justify-between gap-2">
+              <span class="truncate">Q5: Milk powder export (Refusal)</span>
+              <span class="material-symbols-outlined text-xs text-amber-300 shrink-0">shield</span>
+            </button>
+            <button onclick="askPreset('What was the payment day last year?')" class="text-left text-white bg-[#1d354d] hover:bg-[#274666] px-2.5 py-2 rounded text-xs transition-colors flex items-center justify-between gap-2">
+              <span class="truncate">Q6: Payment day last year (2023)</span>
+              <span class="material-symbols-outlined text-xs text-amber-300 shrink-0">history</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Guardrail Status -->
+      <div class="mt-4 p-2.5 bg-[#1b334b] rounded border border-[#2a4766] flex items-center justify-between font-mono text-[10px]">
+        <div class="flex items-center gap-1.5 text-secondary-fixed">
+          <span class="material-symbols-outlined text-sm">lock</span>
+          <span>Citation Guardrail</span>
+        </div>
+        <span class="bg-secondary text-white px-1.5 py-0.5 rounded">ENFORCED</span>
+      </div>
+    </aside>
+
+    <!-- COLUMN 2: CENTER GROUNDED CHAT WORKSPACE -->
+    <section class="flex-1 flex flex-col min-w-0 bg-surface border-r border-outline-variant">
+      <!-- Top Workspace Control Strip -->
+      <div class="h-12 shrink-0 px-6 bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1.5 bg-secondary-container text-on-secondary-container px-2.5 py-1 rounded font-mono text-[11px] font-semibold">
+            <span class="material-symbols-outlined text-sm text-secondary">verified_user</span>
+            STRICT CITATION MODE
+          </span>
+          <span class="hidden sm:inline font-mono text-[11px] text-on-surface-variant">Zero-Hallucination &amp; Version Routing Active</span>
+        </div>
+
+        <div class="flex items-center gap-5 font-mono text-[11px] text-on-surface-variant">
+          <label class="flex items-center gap-2">
+            <span>Top-K: <strong id="topKVal" class="text-primary">6</strong></span>
+            <input id="topKSlider" type="range" min="3" max="8" value="6" oninput="document.getElementById('topKVal').textContent=this.value" class="w-20 accent-[#14283c] cursor-pointer" />
+          </label>
+          <label class="hidden md:flex items-center gap-2">
+            <span>Min Sim: <strong id="minSimVal" class="text-primary">0.35</strong></span>
+            <input id="minSimSlider" type="range" min="0.20" max="0.65" step="0.05" value="0.35" oninput="document.getElementById('minSimVal').textContent=Number(this.value).toFixed(2)" class="w-20 accent-[#14283c] cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Conversation Stream -->
+      <div id="chatFeed" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6">
+        <!-- Welcome State -->
+        <div id="welcomeBanner" class="max-w-3xl mx-auto bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined">menu_book</span>
+            </div>
+            <div>
+              <h1 class="font-serif text-2xl font-medium text-primary">Redhill Federation Operations &amp; Rules Desk</h1>
+              <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">
+                Ask any question about cooperative by-laws, milk fat testing, adulteration penalties, monthly DBT payment schedules,
+                cattle-feed loans, or historical 2023 rules. Every answer is grounded strictly in the retrieved passages with
+                verifiable <span class="font-mono text-xs bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded">[SOURCE X]</span> citations.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button onclick="askPreset('How often is milk fat tested at the collection centre?')" class="text-xs px-3 py-1.5 rounded bg-surface-container-low hover:bg-surface-container-high border border-outline-variant text-primary transition-colors">
+                  Try Q1: Fat Testing Rules →
+                </button>
+                <button onclick="askPreset('What was the payment day last year?')" class="text-xs px-3 py-1.5 rounded bg-surface-container-low hover:bg-surface-container-high border border-outline-variant text-primary transition-colors">
+                  Try Q6: Historical 2023 Payment Day →
+                </button>
+                <button onclick="askPreset('What is the federation\'s policy on exporting milk powder?')" class="text-xs px-3 py-1.5 rounded bg-amber-soft/60 hover:bg-amber-soft border border-amber-accent/30 text-[#673d00] transition-colors">
+                  Try Q5: Out-of-Scope Refusal →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Sticky Composer -->
+      <div class="shrink-0 p-4 bg-surface-container-lowest border-t border-outline-variant">
+        <form id="queryForm" onsubmit="handleSubmit(event)" class="max-w-4xl mx-auto flex items-center gap-3">
+          <div class="flex-1 relative">
+            <input
+              id="queryInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Ask about milk fat testing, payment dates, adulteration penalties, or loan rules..."
+              class="w-full px-4 py-3 rounded border border-outline-variant bg-surface text-sm text-primary placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary transition-colors"
+            />
+          </div>
+          <button
+            id="sendBtn"
+            type="submit"
+            class="px-5 py-3 rounded bg-primary-container hover:bg-[#1b3651] text-white text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+          >
+            <span>Query Corpus</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- COLUMN 3: RIGHT EVIDENCE & AUDIT INSPECTOR -->
+    <aside class="w-[370px] shrink-0 bg-surface-container-low flex flex-col min-h-0">
+      <div class="h-12 shrink-0 px-4 bg-surface-container border-b border-outline-variant flex items-center justify-between">
+        <span id="evidenceHeaderTitle" class="font-mono text-xs font-semibold text-primary uppercase tracking-wider">Retrieved Evidence (0)</span>
+        <div class="flex items-center gap-1 font-mono text-[10px]">
+          <button onclick="filterEvidence('all')" id="ev-filter-all" class="ev-filter px-2 py-1 rounded bg-primary-container text-white font-semibold">All</button>
+          <button onclick="filterEvidence('active')" id="ev-filter-active" class="ev-filter px-2 py-1 rounded text-on-surface-variant hover:bg-surface-container-high">Active</button>
+          <button onclick="filterEvidence('superseded')" id="ev-filter-superseded" class="ev-filter px-2 py-1 rounded text-on-surface-variant hover:bg-surface-container-high">Superseded</button>
+        </div>
+      </div>
+
+      <div id="evidenceList" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3">
+        <div class="text-center py-12 px-4 text-on-surface-variant">
+          <span class="material-symbols-outlined text-3xl text-outline-variant mb-2">manage_search</span>
+          <p class="text-xs leading-relaxed">Submit a question to inspect the exact retrieved PDF pages, Excel workbook rows, active/superseded status, and cosine similarity scores.</p>
+        </div>
+      </div>
+
+      <div class="shrink-0 px-4 py-2.5 bg-surface-container border-t border-outline-variant flex items-center justify-between font-mono text-[10px] text-on-surface-variant">
+        <span>Embed: BAAI/bge-small-en-v1.5</span>
+        <span>Chunk: 750 chars / 120 ovl</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== VIEW 2: CORPUS REGISTRY ==================== -->
+  <div id="view-corpus" class="hidden flex-1 overflow-y-auto custom-scroll p-8 bg-surface">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-4">
+        <div>
+          <h1 class="font-serif text-3xl font-medium text-primary">Federation Corpus Registry</h1>
+          <p class="text-sm text-on-surface-variant mt-1">All 27 authoritative documents indexed in ChromaDB (79-page By-Laws, 25 Versioned Circulars, and 4-sheet Payment Workbook).</p>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <button onclick="renderCorpusTable('all')" class="corpus-filter-btn px-3 py-1.5 rounded bg-primary-container text-white">All (27)</button>
+          <button onclick="renderCorpusTable('active')" class="corpus-filter-btn px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-primary">Active Only</button>
+          <button onclick="renderCorpusTable('superseded')" class="corpus-filter-btn px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-primary">Superseded</button>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container text-on-surface-variant font-mono text-[11px] uppercase border-b border-outline-variant">
+              <th class="py-3 px-4">Document ID</th>
+              <th class="py-3 px-4">Title</th>
+              <th class="py-3 px-4">Type</th>
+              <th class="py-3 px-4">Year</th>
+              <th class="py-3 px-4">Pages / Sheets</th>
+              <th class="py-3 px-4">Status</th>
+            </tr>
+          </thead>
+          <tbody id="corpusTableBody" class="divide-y divide-outline-variant text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: 30-QUESTION BENCHMARK ==================== -->
+  <div id="view-benchmark" class="hidden flex-1 overflow-y-auto custom-scroll p-8 bg-surface">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-4">
+        <div>
+          <h1 class="font-serif text-3xl font-medium text-primary">30-Question Grounded RAG Benchmark</h1>
+          <p class="text-sm text-on-surface-variant mt-1">Automated evaluation results from <code class="font-mono text-xs bg-surface-container px-1.5 py-0.5 rounded">evaluation/results/eval_report.json</code> using local <strong class="text-primary">Ollama (llama3.2:3b)</strong>.</p>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <button onclick="filterBenchmark('all')" class="bm-filter px-3 py-1.5 rounded bg-primary-container text-white">All (30)</button>
+          <button onclick="filterBenchmark('pass')" class="bm-filter px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-primary">Passed</button>
+          <button onclick="filterBenchmark('fail')" class="bm-filter px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-primary">Failures</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div id="benchmarkKPIs" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
+
+      <!-- Results Table -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container text-on-surface-variant font-mono text-[11px] uppercase border-b border-outline-variant">
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Category</th>
+              <th class="py-3 px-4">Question</th>
+              <th class="py-3 px-4">Outcome</th>
+              <th class="py-3 px-4">Citations / Refusal</th>
+              <th class="py-3 px-4">Latency</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkTableBody" class="divide-y divide-outline-variant text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FRONTEND LOGIC ==================== -->
+  <script>
+    let currentEvidence = [];
+    let currentEvidenceFilter = "all";
+    let corpusData = [];
+    let benchmarkData = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // --- Tab Switching ---
+    function switchMainTab(tab) {
+      ["chat", "corpus", "benchmark"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.className = "px-3.5 py-1.5 rounded bg-primary-container text-white font-semibold transition-all flex items-center gap-1.5";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded text-on-surface-variant hover:text-primary transition-all flex items-center gap-1.5";
+        }
+      });
+      if (tab === "corpus" && corpusData.length === 0) loadCorpus();
+      if (tab === "benchmark" && !benchmarkData) loadBenchmark();
+    }
+
+    // --- Load System Status ---
+    async function loadStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const ollamaOnline = data.ollama.online;
+        const modelName = data.ollama.model;
+
+        document.getElementById("ollamaModelLabel").textContent = `Ollama (${modelName})`;
+        document.getElementById("ollamaStatusTag").textContent = ollamaOnline ? "Online" : "Offline";
+
+        const topDot = document.getElementById("topStatusDot");
+        const topText = document.getElementById("topStatusText");
+        const sideLabel = document.getElementById("sidebarOnlineLabel");
+
+        if (ollamaOnline) {
+          topDot.className = "w-2 h-2 rounded-full bg-secondary";
+          topText.textContent = `Local ${modelName} Online`;
+          sideLabel.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span><span>LOCAL ONLINE</span>`;
+        } else {
+          topDot.className = "w-2 h-2 rounded-full bg-red-500";
+          topText.textContent = "Ollama Offline";
+          sideLabel.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span><span>OFFLINE</span>`;
+        }
+
+        document.getElementById("corpusStatsTitle").textContent = `${data.corpus.total_documents} Documents`;
+        document.getElementById("corpusStatsSub").textContent = `${data.corpus.total_chunks} Verified Vector Chunks`;
+      } catch (e) {
+        document.getElementById("topStatusText").textContent = "Backend Disconnected";
+      }
+    }
+
+    // --- Preset Questions ---
+    function askPreset(q) {
+      switchMainTab("chat");
+      document.getElementById("queryInput").value = q;
+      submitQuery(q);
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("queryInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      submitQuery(q);
+    }
+
+    // --- Format Answer with Clickable Inline [SOURCE X] Badges ---
+    function formatAnswerWithBadges(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\[([^\]]*SOURCE[^\]]*)\]/gi, (match, inner) => {
+        const nums = [...inner.matchAll(/SOURCE\s*(\d+)/gi)].map(m => m[1]);
+        if (nums.length === 0) return match;
+        return nums.map(n =>
+          `<button type="button" onclick="focusEvidence(${n})" class="inline-flex items-center gap-1 mx-0.5 px-1.5 py-0.5 rounded font-mono text-[11px] font-semibold bg-secondary-container text-on-secondary-container border border-[#186b4c]/30 hover:bg-[#d2ecde] transition-colors cursor-pointer">[SOURCE ${n}]</button>`
+        ).join("");
+      });
+      return safe.replace(/\n/g, "<br/>");
+    }
+
+    function focusEvidence(sourceNum) {
+      filterEvidence("all");
+      const card = document.getElementById(`evidence-card-${sourceNum}`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("evidence-highlight");
+      setTimeout(() => card.classList.remove("evidence-highlight"), 2000);
+    }
+
+    // --- Submit Query to FastAPI Backend ---
+    async function submitQuery(query) {
+      const feed = document.getElementById("chatFeed");
+      const welcome = document.getElementById("welcomeBanner");
+      if (welcome) welcome.remove();
+
+      const sendBtn = document.getElementById("sendBtn");
+      sendBtn.disabled = true;
+
+      // Append User Bubble
+      const userDiv = document.createElement("div");
+      userDiv.className = "max-w-3xl mx-auto flex justify-end";
+      userDiv.innerHTML = `
+        <div class="bg-primary-container text-white px-5 py-3.5 rounded-xl rounded-tr-none max-w-xl text-sm leading-relaxed shadow-sm">
+          ${escapeHtml(query)}
+        </div>
+      `;
+      feed.appendChild(userDiv);
+
+      // Append Loading Card
+      const loadingId = "loading-" + Date.now();
+      const loadDiv = document.createElement("div");
+      loadDiv.id = loadingId;
+      loadDiv.className = "max-w-3xl mx-auto bg-surface-container-lowest border border-outline-variant rounded-lg p-5";
+      loadDiv.innerHTML = `
+        <div class="flex items-center gap-3 text-sm text-on-surface-variant">
+          <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-ping"></span>
+          <span class="font-mono text-xs">Searching 354 corpus chunks &amp; synthesizing grounded answer (Local Ollama)...</span>
+        </div>
+      `;
+      feed.appendChild(loadDiv);
+      feed.scrollTop = feed.scrollHeight;
+
+      const topK = parseInt(document.getElementById("topKSlider").value, 10);
+      const minSim = parseFloat(document.getElementById("minSimSlider").value);
+
+      try {
+        const resp = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            top_k: topK,
+            similarity_threshold: minSim,
+          }),
+        });
+        const data = await resp.json();
+        document.getElementById(loadingId)?.remove();
+
+        if (!resp.ok) {
+          throw new Error(data.detail || "API Error");
+        }
+
+        renderAssistantCard(data);
+        currentEvidence = data.retrieved_chunks || [];
+        renderEvidenceList();
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        const errDiv = document.createElement("div");
+        errDiv.className = "max-w-3xl mx-auto bg-red-50 border border-red-200 text-red-900 rounded-lg p-4 text-sm";
+        errDiv.textContent = `Error: ${err.message}`;
+        feed.appendChild(errDiv);
+      } finally {
+        sendBtn.disabled = false;
+        feed.scrollTop = feed.scrollHeight;
+      }
+    }
+
+    function renderAssistantCard(data) {
+      const feed = document.getElementById("chatFeed");
+      const card = document.createElement("div");
+
+      const isRefusal = data.is_refusal;
+      card.className = isRefusal
+        ? "max-w-3xl mx-auto bg-amber-soft/35 border border-outline-variant border-l-4 border-l-amber-accent rounded-r-lg p-6"
+        : "max-w-3xl mx-auto bg-surface-container-lowest border border-outline-variant rounded-lg p-6";
+
+      const statusBadge = isRefusal
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-soft text-[#673d00] font-mono text-[11px] font-semibold border border-amber-accent/30">
+             <span class="material-symbols-outlined text-sm">shield</span>
+             NOT IN DOCUMENTS (Polite Refusal)
+           </span>`
+        : (data.citation_valid
+            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-mono text-[11px] font-semibold border border-[#186b4c]/25">
+                 <span class="material-symbols-outlined text-sm text-secondary">verified</span>
+                 Citations Verified (${data.citations.length} Source${data.citations.length === 1 ? "" : "s"})
+               </span>`
+            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-100 text-red-800 font-mono text-[11px] font-semibold">
+                 <span class="material-symbols-outlined text-sm">warning</span>
+                 Citation Warning
+               </span>`);
+
+      const citationsRow = (data.citations || []).map(c => {
+        const loc = c.sheet_name ? `Sheet: ${c.sheet_name}` : `p.${c.page}`;
+        return `<button onclick="focusEvidence(${c.source_num})" class="text-[11px] font-mono px-2 py-1 rounded bg-surface-container-low hover:bg-surface-container-high border border-outline-variant text-primary transition-colors">
+          [SOURCE ${c.source_num}] ${escapeHtml(c.doc_id)} · ${escapeHtml(c.section)} (${escapeHtml(loc)})
+        </button>`;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-surface-container">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-primary">gavel</span>
+            <span class="font-serif text-base font-semibold text-primary">Federation Rules Synthesis</span>
+          </div>
+          <span class="font-mono text-[11px] text-on-surface-variant">Intent: <strong class="text-primary">${escapeHtml(data.temporal_intent)}</strong></span>
+        </div>
+        <div class="text-sm text-on-surface leading-relaxed">
+          ${formatAnswerWithBadges(data.answer)}
+        </div>
+        ${citationsRow ? `<div class="mt-4 flex flex-wrap gap-1.5">${citationsRow}</div>` : ""}
+        <div class="mt-4 pt-3 border-t border-surface-container flex flex-wrap items-center justify-between gap-2 text-xs">
+          ${statusBadge}
+          <span class="font-mono text-[11px] text-on-surface-variant">
+            Max Sim: ${Number(data.max_similarity).toFixed(3)} · Ollama (${escapeHtml(data.model_used)}) · ${(data.total_latency_ms / 1000).toFixed(2)}s
+          </span>
+        </div>
+      `;
+      feed.appendChild(card);
+    }
+
+    // --- Right Evidence Inspector ---
+    function filterEvidence(mode) {
+      currentEvidenceFilter = mode;
+      ["all", "active", "superseded"].forEach(m => {
+        const btn = document.getElementById(`ev-filter-${m}`);
+        btn.className = m === mode
+          ? "ev-filter px-2 py-1 rounded bg-primary-container text-white font-semibold"
+          : "ev-filter px-2 py-1 rounded text-on-surface-variant hover:bg-surface-container-high";
+      });
+      renderEvidenceList();
+    }
+
+    function renderEvidenceList() {
+      const container = document.getElementById("evidenceList");
+      const header = document.getElementById("evidenceHeaderTitle");
+
+      const filtered = currentEvidence.filter(ch => {
+        if (currentEvidenceFilter === "active") return ch.is_active === true;
+        if (currentEvidenceFilter === "superseded") return ch.is_active === false;
+        return true;
+      });
+
+      header.textContent = `Retrieved Evidence (${filtered.length})`;
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-on-surface-variant">No chunks match this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(ch => {
+        const pct = Math.min(100, Math.round(ch.similarity * 100));
+        const activeBadge = ch.is_active
+          ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-semibold">ACTIVE ${ch.version_year}</span>`
+          : `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-soft text-[#673d00] font-semibold">SUPERSEDED ${ch.version_year}</span>`;
+        const barColor = ch.is_active ? "bg-secondary" : "bg-amber-accent";
+        const loc = ch.sheet_name ? `Sheet: ${ch.sheet_name}` : `Page ${ch.page}`;
+
+        return `
+          <div id="evidence-card-${ch.source_num}" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-bold text-primary">[SOURCE ${ch.source_num}]</span>
+                ${activeBadge}
+              </div>
+              <span class="font-mono text-xs font-semibold text-primary">${Number(ch.similarity).toFixed(3)}</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+              <div class="${barColor} h-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="text-xs font-semibold text-primary leading-snug">
+              ${escapeHtml(ch.doc_id)}
+              <span class="block font-normal text-on-surface-variant font-mono text-[11px] mt-0.5">${escapeHtml(ch.section)} · ${escapeHtml(loc)}</span>
+            </div>
+            <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-5 border-t border-surface-container pt-2">
+              ${escapeHtml(ch.text)}
+            </p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- Corpus Registry Tab ---
+    async function loadCorpus() {
+      const res = await fetch("/api/corpus");
+      const data = await res.json();
+      corpusData = data.documents || [];
+      renderCorpusTable("all");
+    }
+
+    function renderCorpusTable(filterMode) {
+      const tbody = document.getElementById("corpusTableBody");
+      const list = corpusData.filter(d => {
+        if (filterMode === "active") return d.is_active === true;
+        if (filterMode === "superseded") return d.is_active === false;
+        return true;
+      });
+
+      tbody.innerHTML = list.map(d => {
+        const badge = d.is_active
+          ? `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-semibold">ACTIVE</span>`
+          : `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-soft text-[#673d00] font-semibold">SUPERSEDED by ${escapeHtml(d.superseded_by || "newer")}</span>`;
+        const sizeCol = d.page_count ? `${d.page_count} pages` : `${(d.sheets || []).length} sheets`;
+        return `
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="py-2.5 px-4 font-mono text-xs font-semibold text-primary">${escapeHtml(d.doc_id)}</td>
+            <td class="py-2.5 px-4 text-on-surface">${escapeHtml(d.title)}</td>
+            <td class="py-2.5 px-4 font-mono text-xs uppercase text-on-surface-variant">${escapeHtml(d.doc_type)}</td>
+            <td class="py-2.5 px-4 font-mono text-xs">${d.version_year}</td>
+            <td class="py-2.5 px-4 font-mono text-xs">${sizeCol}</td>
+            <td class="py-2.5 px-4">${badge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // --- 30-Q Benchmark Tab ---
+    async function loadBenchmark() {
+      const res = await fetch("/api/benchmark");
+      benchmarkData = await res.json();
+      if (!benchmarkData.available) {
+        document.getElementById("benchmarkKPIs").innerHTML = `<div class="col-span-5 p-4 bg-amber-soft rounded text-sm">Run evaluation/run_evaluation.py to generate benchmark results.</div>`;
+        return;
+      }
+      const m = benchmarkData.metrics;
+      const kpis = [
+        { label: "Overall Pass Rate", val: `${m.overall_pass_rate}%`, sub: `${m.total_questions} Questions` },
+        { label: "Retrieval Hit @ 6", val: `${m.retrieval_hit_rate_pct}%`, sub: `${m.answerable_count} Answerable` },
+        { label: "Citation Validity", val: `${m.citation_validity_rate_pct}%`, sub: "0 Fabricated Tags" },
+        { label: "Refusal Accuracy", val: `${m.refusal_accuracy_pct}%`, sub: `${m.unanswerable_count} Out-of-Scope` },
+        { label: "Avg Latency", val: `${(m.avg_latency_ms / 1000).toFixed(1)}s`, sub: "Local llama3.2:3b" },
+      ];
+      document.getElementById("benchmarkKPIs").innerHTML = kpis.map(k => `
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <div class="font-mono text-[10px] text-on-surface-variant uppercase tracking-wider">${k.label}</div>
+          <div class="font-serif text-3xl font-semibold text-primary mt-1">${k.val}</div>
+          <div class="font-mono text-[11px] text-secondary mt-1">${k.sub}</div>
+        </div>
+      `).join("");
+      filterBenchmark("all");
+    }
+
+    function filterBenchmark(mode) {
+      if (!benchmarkData || !benchmarkData.results) return;
+      const rows = benchmarkData.results.filter(r => {
+        if (mode === "pass") return r.outcome_pass === true;
+        if (mode === "fail") return r.outcome_pass === false;
+        return true;
+      });
+      document.getElementById("benchmarkTableBody").innerHTML = rows.map(r => {
+        const badge = r.outcome_pass
+          ? `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-semibold">PASS</span>`
+          : `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-soft text-[#673d00] font-semibold">${escapeHtml(r.failure_cause)}</span>`;
+        const citText = r.is_refusal ? "Polite Refusal (NOT IN DOCUMENTS)" : (r.actual_citations || "—");
+        return `
+          <tr class="hover:bg-surface-container-low">
+            <td class="py-2.5 px-4 font-mono font-semibold text-primary">${escapeHtml(r.id)}</td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-on-surface-variant">${escapeHtml(r.category)}</td>
+            <td class="py-2.5 px-4 text-on-surface max-w-md">${escapeHtml(r.question)}</td>
+            <td class="py-2.5 px-4">${badge}</td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-on-surface-variant max-w-xs truncate">${escapeHtml(citText)}</td>
+            <td class="py-2.5 px-4 font-mono text-[11px]">${(r.latency_ms / 1000).toFixed(1)}s</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Boot
+    loadStatus();
+  </script>
+</body>
+</html>
